@@ -1,0 +1,36 @@
+# Data and models (never commit; download/train via scripts)
+data/
+models/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.nii
+*.nii.gz
+
+# Secrets / local env
+.env
+.env.*
+*.key
+*.pem
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Generated
+outputs/
+runs/
+mlflow.db
+wandb/
