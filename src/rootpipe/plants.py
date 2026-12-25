@@ -136,3 +136,22 @@ def plant_labels(root_mask, seed_mask=None, **kwargs):
     else:
         starts = detect_plant_starts(root_mask, **kwargs)
     return labels_from_starts(root_mask, starts), starts
+
+
+def flag_cut_tips(tips_xy, starts_xy, max_dist):
+    """Flag tips that end close to the start of a *different* plant.
+
+    A root that grows into the next row's seedlings is cut where the two meet, so a tip that ends
+    next to another plant's start is probably not the real tip.
+
+    tips_xy, starts_xy : (N, 2) arrays of (x, y), one row per plant, in the same order
+    returns            : (N,) bool array, True = tip may be cut
+    """
+    tips = np.asarray(tips_xy, float).reshape(-1, 2)
+    starts = np.asarray(starts_xy, float).reshape(-1, 2)
+    flags = np.zeros(len(tips), bool)
+    for i, t in enumerate(tips):
+        d = np.hypot(starts[:, 0] - t[0], starts[:, 1] - t[1])
+        d[i] = np.inf  # a plant's own start does not count
+        flags[i] = bool(d.min() <= max_dist) if len(d) > 1 else False
+    return flags

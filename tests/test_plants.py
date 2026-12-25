@@ -55,3 +55,17 @@ def test_seed_mask_overrides_detection():
 def test_empty_mask_gives_no_plants():
     assert detect_plant_starts(np.zeros((100, 100), np.uint8)) == []
     assert labels_from_starts(np.zeros((10, 10)), []).max() == 0
+
+
+def test_flag_cut_tips_marks_tip_next_to_another_plants_start():
+    from rootpipe.plants import flag_cut_tips
+
+    starts = [(100, 10), (100, 500), (400, 10)]
+    tips = [(105, 470), (100, 900), (400, 300)]  # plant 0 ends beside plant 1's start
+    assert flag_cut_tips(tips, starts, max_dist=60).tolist() == [True, False, False]
+
+
+def test_flag_cut_tips_single_plant_is_never_flagged():
+    from rootpipe.plants import flag_cut_tips
+
+    assert flag_cut_tips([(5, 5)], [(5, 5)], max_dist=100).tolist() == [False]

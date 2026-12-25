@@ -140,7 +140,7 @@ def _trim_start(primary, window=30, max_trim=150, max_climb=80):
 
 
 def extract_rsa(mask, seed_xy=None, start_mode="column", spur_len=10, depth_tol=0.95, hole_area=400,
-                column_halfwidth=120, max_gap=120):
+                column_halfwidth=120, max_gap=120, max_trim=150):
     """Root system architecture of one plant.
 
     mask       : (H, W) array, root > 0
@@ -204,7 +204,7 @@ def extract_rsa(mask, seed_xy=None, start_mode="column", spur_len=10, depth_tol=
         if tuple(c[0]) != tuple(sk.coordinates[a]):
             c = c[::-1]
         pieces.append(c if not pieces else c[1:])
-    primary = _trim_start(np.vstack(pieces))
+    primary = _trim_start(np.vstack(pieces), max_trim=max_trim)
 
     # branch orders: 1 = primary, 2 = attached to primary, 3 = attached to a 2, ...
     order, node_order = {}, {n: 1 for n in path}

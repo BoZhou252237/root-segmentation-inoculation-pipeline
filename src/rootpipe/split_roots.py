@@ -43,17 +43,20 @@ def split_roots(root_mask, plant_labels, min_size=50, close_radius=2, x_stretch=
     assigned = watershed(np.zeros(r_s.shape, np.uint8), m_s, mask=r_s, connectivity=2)
     assigned = assigned[:, x_stretch // 2 :: x_stretch]
 
-    # root pieces that no plant could reach go to the nearest plant
+    # Root pieces that no plant could reach (a gap in the mask cut them off) go to the plant whose
+    # assigned root is closest to them. The closest single pixel decides, so a fragment below a
+    # broken root goes back to that root and not to a neighbour with a nearer plant start.
     orphan = root & (assigned == 0)
     if orphan.any():
-        _, (iy, ix) = ndi.distance_transform_edt(markers == 0, return_indices=True)
+        dist, (iy, ix) = ndi.distance_transform_edt(assigned == 0, return_indices=True)
         comp, n = ndi.label(orphan, structure=np.ones((3, 3)))
         for c in range(1, n + 1):
             sel = comp == c
             if sel.sum() < min_size:
                 continue
-            votes = markers[iy[sel], ix[sel]]
-            assigned[sel] = np.bincount(votes).argmax()
+            ys, xs = np.nonzero(sel)
+            k = int(dist[ys, xs].argmin())
+            assigned[sel] = assigned[iy[ys[k], xs[k]], ix[ys[k], xs[k]]]
 
     return {pid: ((assigned == pid) & root).astype(np.uint8) * 255 for pid in plant_ids}
 
